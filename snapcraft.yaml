@@ -37,6 +37,9 @@ apps:
       # Flutter/Dart environment variables
       FLUTTER_ROOT: $SNAP/usr/share/flutter
       DART_SDK: $SNAP/usr/lib/dart
+      # Debian installs these into subdirectories and relies on
+      # update-alternatives / an absolute RUNPATH, neither of which work in a snap
+      LD_LIBRARY_PATH: $LD_LIBRARY_PATH:$SNAP/usr/lib/${CRAFT_ARCH_TRIPLET}/blas:$SNAP/usr/lib/${CRAFT_ARCH_TRIPLET}/lapack:$SNAP/usr/lib/${CRAFT_ARCH_TRIPLET}/pulseaudio
 
 parts:
   omni-preview:
@@ -79,6 +82,20 @@ parts:
       - libavutil56
       - libswscale5
       - libmpv1
+    prime:
+      # Use the GL/Mesa stack from gnome-42-2204; mixing it with the older
+      # jammy Mesa pulled in by stage-packages breaks EGL (DRI_Mesa mismatch)
+      - -usr/lib/*/dri
+      - -usr/lib/*/libEGL*
+      - -usr/lib/*/libGL*
+      - -usr/lib/*/libgbm*
+      - -usr/lib/*/libglapi*
+      - -usr/lib/*/libdrm*
+      - -usr/lib/*/libva*
+      - -usr/lib/*/libvulkan*
+      - -usr/share/glvnd
+      - -usr/share/vulkan
+      - -usr/share/drirc.d
     override-build: |
       # Clean any pre-existing build directory that may have CMake cache from host
       rm -rf build
