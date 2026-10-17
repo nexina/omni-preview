@@ -188,4 +188,4 @@ snapcraft upload --release=stable omni-preview_<new-version>_amd64.snap
 snapcraft release omni-preview <new-revision> stable
 ```
 
-**Note:** The snap uses the `flutter` plugin which handles `flutter pub get` and `flutter build linux --release` automatically. The `override-build` step cleans any pre-existing `build/` directory to prevent CMake cache mismatches, then installs the wrapper script, desktop file, icon, and metainfo.
+**Note:** The snap uses the `flutter` plugin which handles `flutter pub get` and `flutter build linux --release` automatically. The `override-build` step cleans any pre-existing `build/` directory to prevent CMake cache mismatches, then installs the wrapper script, icon, and metainfo. The snap's desktop entry and icon come from `snap/gui/omni-preview.desktop` and `snap/gui/omni-preview.png` (copied to `meta/gui/` by snapcraft); the desktop file uses `Icon=${SNAP}/meta/gui/omni-preview.png` and `Exec=omni-preview`.
