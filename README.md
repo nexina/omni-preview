@@ -158,20 +158,13 @@ snapcraft register omni-preview
 ```
 
 #### 3. Upload to Snap Store
+Upload to the `edge` channel first for testing:
 ```bash
-snapcraft upload --release=stable omni-preview_1.0.1_amd64.snap
+snapcraft upload --release=edge omni-preview_1.0.1_amd64.snap
 ```
 
-#### 4. Request manual review (required for D-Bus slot)
-The snap uses a custom D-Bus slot (`org.nexina.omni_preview`) for single-instance enforcement. This requires manual review:
-
-1. Go to the [Snapcraft dashboard](https://snapcraft.io/snaps/omni-preview)
-2. Click **"Request manual review"** for the `dbus` interface
-3. Provide justification:
-   > "This application uses a custom D-Bus bus name (`org.nexina.omni_preview`) to enforce single-instance behavior. When the user launches the app while it's already running, the new instance sends a D-Bus message to the existing instance to activate its window and passes any file arguments. This is standard practice for desktop applications (similar to VS Code, Firefox, etc.) and does not expose any sensitive system APIs."
-
-#### 5. Release to stable
-Once approved, release to stable channel:
+#### 4. Promote to stable
+After testing the edge build, promote the revision to stable:
 ```bash
 snapcraft release omni-preview <revision> stable
 # or via dashboard: https://snapcraft.io/snaps/omni-preview/releases
@@ -182,9 +175,9 @@ snapcraft release omni-preview <revision> stable
 # Update version in snapcraft.yaml
 # Build new snap
 snapcraft pack --use-lxd
-# Upload new revision
-snapcraft upload --release=stable omni-preview_<new-version>_amd64.snap
-# Release to stable (after review if needed)
+# Upload new revision to edge
+snapcraft upload --release=edge omni-preview_<new-version>_amd64.snap
+# Promote to stable once tested
 snapcraft release omni-preview <new-revision> stable
 ```
 
