@@ -16,6 +16,7 @@ website: https://nexina.github.io/omni/
 confinement: strict
 base: core22
 grade: stable
+icon: snap/gui/omni-preview.png
 
 slots:
   dbus-omni-preview:
@@ -44,7 +45,6 @@ apps:
       # Flutter/Dart environment variables
       FLUTTER_ROOT: $SNAP/usr/share/flutter
       DART_SDK: $SNAP/usr/lib/dart
-    desktop: usr/share/applications/nexina.omni.preview.desktop
 
 parts:
   omni-preview:
@@ -101,9 +101,6 @@ parts:
       exec $SNAP/omni_preview "$@"
       EOF
       chmod +x $SNAPCRAFT_PART_INSTALL/usr/bin/omni_preview
-      # Install desktop file
-      mkdir -p $SNAPCRAFT_PART_INSTALL/usr/share/applications
-      cp linux/nexina.omni.preview.desktop $SNAPCRAFT_PART_INSTALL/usr/share/applications/
       # Install icon
       mkdir -p $SNAPCRAFT_PART_INSTALL/usr/share/icons/hicolor/512x512/apps
       cp linux/nexina.omni.preview.png $SNAPCRAFT_PART_INSTALL/usr/share/icons/hicolor/512x512/apps/nexina.omni.preview.png

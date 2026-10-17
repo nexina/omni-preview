@@ -1,8 +1,8 @@
 [Desktop Entry]
 Name=Omni Preview
 Comment=All-in-one file previewer and document viewer application
-Exec=omni_preview %U
-Icon=${SNAP}/meta/gui/nexina.omni.preview.png
+Exec=omni-preview %U
+Icon=${SNAP}/meta/gui/omni-preview.png
 Type=Application
 Terminal=false
 Categories=Utility;Viewer;
