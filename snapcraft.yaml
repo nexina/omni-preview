@@ -67,7 +67,6 @@ parts:
       - libswscale-dev
       - libmpv-dev
     stage-packages:
-      - libgtk-3-0
       - libblkid1
       - liblzma5
       - libsecret-1-0
