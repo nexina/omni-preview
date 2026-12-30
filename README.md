@@ -1,184 +1,99 @@
-# omni_viewer
+<div align="center">
 
-A new Flutter project.
+<img src="assets/icons/omni-preview-logo.png" alt="Omni Preview logo" width="120">
 
-## Getting Started
+# Omni Preview
 
-This project is a starting point for a Flutter application.
+**One app to preview your documents, images, media, code and archives.**
 
-A few resources to get you started if this is your first Flutter project:
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Built with Flutter](https://img.shields.io/badge/Built%20with-Flutter-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+[Website](https://nexina.github.io/omni/) · [Report a bug](https://github.com/nexina/omni-preview/issues) · [Contribute](CONTRIBUTING.md)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+<img src="docs/screenshots/home.png" alt="Home screen listing recently opened files" width="800">
 
-## Building & Packaging
+</div>
 
-### Windows (Microsoft Store / MSIX Packaging)
-1. Build release binaries:
-   ```bash
-   flutter build windows --release
-   ```
-2. Generate MSIX Package (with automatic declarative file associations for Microsoft Store):
-   ```bash
-   dart run msix:create
-   ```
-   *The generated `.msix` file will be in `build/windows/x64/runner/Release/omni_preview.msix`.*
+## Features
 
-### Android (Google Play Store)
-1. Build Android App Bundle (.aab):
-   ```bash
-   flutter build appbundle --release
-   ```
+- **Many formats, one window:** no need to switch apps to look inside a file
+- **Recent files:** reopen what you viewed last, with date and size
+- **Open with:** launch a file from your file manager or pass its path on the command line
+- **Archive browsing:** look through an archive's folders without extracting it first
+- **Adjustable text size** in the text and code viewer
 
-### Linux (Flatpak / Flathub)
+## Screenshots
 
-App ID: `nexina.omni.preview`
+| Documents | Images |
+| --- | --- |
+| ![PDF viewer](docs/screenshots/document.png) | ![Image viewer](docs/screenshots/image.png) |
+| **Text & code** | **Archives** |
+| ![Text viewer](docs/screenshots/code.png) | ![Archive browser](docs/screenshots/archive.png) |
 
-> **Note:** Source is not published — the Flatpak manifest installs a
-> **prebuilt release tarball** (`type: archive`) instead of building from
-> source (`type: dir` / `type: git`). This keeps the private source repo
-> private while still satisfying Flathub's requirement that build inputs be
-> publicly, anonymously fetchable.
->
-> `mpv` is built with `-Dgpl=false` (LGPLv2.1+ build) and no
-> `org.freedesktop.Platform.ffmpeg-full` extension is used, keeping the
-> dependency chain LGPL/MIT/ISC — compatible with the app's MIT license and
-> free of GPL contamination.
+<sub>Captured from the Linux build.</sub>
 
-#### 1. Build and package the release tarball
+## Supported formats
+
+| Type | Extensions |
+| --- | --- |
+| Documents | PDF, DOCX, XLSX, PPTX |
+| Images | PNG, JPG, JPEG, GIF, WebP, BMP, WBMP, SVG, ICO |
+| Video | MP4, MKV, WebM, MOV, AVI, WMV, FLV, MPG, MPEG, M4V, 3GP, VOB |
+| Audio | MP3, WAV, FLAC, OGG, AAC, M4A, WMA, AIFF, MKA, AC3, MIDI |
+| Archives | ZIP, CBZ, TAR, TAR.GZ, TAR.BZ2, TAR.XZ |
+| Text & code | TXT, Markdown, JSON, XML, YAML, HTML, CSS, JS, Dart, Python, C/C++, Java, Kotlin, Swift, Go, Rust and more |
+
+Markdown and code are shown as plain text. Video and audio playback depends on the codecs available to [media_kit](https://pub.dev/packages/media_kit) on your system.
+
+## Getting started
+
+### Prerequisites
+
+- [Flutter](https://docs.flutter.dev/get-started/install) (stable channel, Dart 3.10.7 or newer)
+- On Debian/Ubuntu, for the Linux desktop build:
+
+  ```bash
+  sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev
+  ```
+
+### Run from source
+
 ```bash
-flutter build linux --release
-cp LICENSE build/linux/x64/release/bundle/
-cd build/linux/x64/release/bundle
-tar czf ../../../../omni-preview-linux-x64-<version>.tar.gz .
-cd -
-sha256sum omni-preview-linux-x64-<version>.tar.gz
+git clone https://github.com/nexina/omni-preview.git
+cd omni-preview
+flutter pub get
+flutter run -d linux      # or: -d windows, or an Android device ID
 ```
 
-#### 1b. Copy Flatpak packaging files
+### Build a release
+
 ```bash
-# Copy AppStream metainfo, desktop entry, icon, and license to flatpak/ directory
-cp linux/nexina.omni.preview.metainfo.xml flatpak/
-cp linux/nexina.omni.preview.desktop flatpak/
-cp linux/nexina.omni.preview.png flatpak/
-cp LICENSE flatpak/
+flutter build linux --release        # Linux
+flutter build windows --release      # Windows
+flutter build appbundle --release    # Android
 ```
 
-#### 2. Publish the tarball publicly
-Upload `omni-preview-linux-x64-<version>.tar.gz` as a GitHub Release asset on
-the public `omni-preview-releases` repo (source-free — packaging/distribution
-only), tagged `v<version>`. Copy the asset URL and the `sha256sum` output into
-the `preview` module's `sources:` in `flatpak/nexina.omni.preview.yml`:
-```yaml
-sources:
-  - type: archive
-    url: https://github.com/nexina/omni-preview-releases/releases/download/v<version>/omni-preview-linux-x64-<version>.tar.gz
-    sha256: <sha256 from step 1>
-  - type: file
-    path: preview-wrapper.sh
-  - type: file
-    path: nexina.omni.preview.metainfo.xml
-  - type: file
-    path: nexina.omni.preview.desktop
-  - type: file
-    path: nexina.omni.preview.png
-  - type: file
-    path: LICENSE
+To publish to the Microsoft Store, Google Play, Flathub or the Snap Store, see [docs/PACKAGING.md](docs/PACKAGING.md).
+
+## Project structure
+
+```
+lib/
+├── core/                 # config, routing, dependency injection, utilities
+└── features/
+    ├── main/             # home screen, recent files, settings
+    ├── viewer/           # one page per file type
+    └── common/           # shared widgets
 ```
 
-#### 3. Test Local Flatpak Build
-```bash
-# Install Freedesktop SDK/Platform runtime
-flatpak install flathub org.freedesktop.Sdk//24.08 org.freedesktop.Platform//24.08
+State is managed with [flutter_bloc](https://pub.dev/packages/flutter_bloc), navigation with [go_router](https://pub.dev/packages/go_router) and dependencies with [get_it](https://pub.dev/packages/get_it).
 
-sudo apt install flatpak-builder
+## Contributing
 
-# Build the flatpak package locally
-flatpak-builder --user --install --force-clean build-dir flatpak/nexina.omni.preview.yml
+Bug reports, feature ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-# Test running the built flatpak locally
-flatpak-builder --run build-dir flatpak/nexina.omni.preview.yml omni_preview
+## License
 
-# Run the Flathub linter (same check Flathub CI runs)
-flatpak install flathub org.flatpak.Builder
-flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest flatpak/nexina.omni.preview.yml
-
-# Known linter exceptions (document in Flathub PR):
-# - appid-url-not-reachable: false positive — linter tries `omni.nexina` from reversed app-id;
-#   actual homepage is https://github.com/nexina/omni-previewer (set in metainfo.xml)
-# - finish-args-portal-talk-name: required for file picker portal access
-
-# Validate the metainfo file
-flatpak install flathub org.freedesktop.appstream-glib
-flatpak run org.freedesktop.appstream-glib validate linux/nexina.omni.preview.metainfo.xml
-```
-
-#### 4. Submit to Flathub
-1. Fork [flathub/flathub](https://github.com/flathub/flathub) on GitHub.
-2. Create a new branch named `nexina.omni.preview`.
-3. Commit only the small packaging files (no app source) to the branch root:
-   `nexina.omni.preview.yml`, `preview-wrapper.sh`,
-   `nexina.omni.preview.metainfo.xml`, `nexina.omni.preview.desktop`,
-   `nexina.omni.preview.png`, `LICENSE`.
-4. Submit a Pull Request against `flathub/flathub`.
-
-**Releasing an update:** repeat steps 1–2 (new tarball, new tag, new
-`url`/`sha256` in the manifest), then push the change as a new commit/PR —
-there is no automated rebuild-from-git step since the source stays private.
-
----
-
-### Linux (Snap / Snap Store)
-
-App ID: `omni-preview`
-
-#### 1. Build the snap package
-```bash
-# Requires LXD or Multipass for clean build environment
-# First-time setup:
-sudo snap install snapcraft --classic
-sudo snap install lxd
-sudo lxd init --auto
-sudo usermod -aG lxd $USER
-newgrp lxd  # or log out/in
-
-# Build the snap
-snapcraft pack --use-lxd
-```
-
-The generated `.snap` file will be in the project root (e.g., `omni-preview_1.0.1_amd64.snap`).
-
-#### 2. Register the snap name (first time only)
-```bash
-snapcraft register omni-preview
-```
-
-#### 3. Upload to Snap Store
-Upload to the `edge` channel first for testing:
-```bash
-snapcraft upload --release=edge omni-preview_1.0.1_amd64.snap
-```
-
-#### 4. Promote to stable
-After testing the edge build, promote the revision to stable:
-```bash
-snapcraft release omni-preview <revision> stable
-# or via dashboard: https://snapcraft.io/snaps/omni-preview/releases
-```
-
-#### Updating the snap
-```bash
-# Update version in snapcraft.yaml
-# Build new snap
-snapcraft pack --use-lxd
-# Upload new revision to edge
-snapcraft upload --release=edge omni-preview_<new-version>_amd64.snap
-# Promote to stable once tested
-snapcraft release omni-preview <new-revision> stable
-```
-
-**Note:** The snap uses the `flutter` plugin which handles `flutter pub get` and `flutter build linux --release` automatically. The `override-build` step cleans any pre-existing `build/` directory to prevent CMake cache mismatches, then installs the wrapper script, icon, and metainfo. The snap's desktop entry and icon come from `snap/gui/omni-preview.desktop` and `snap/gui/omni-preview.png` (copied to `meta/gui/` by snapcraft); the desktop file uses `Icon=${SNAP}/meta/gui/omni-preview.png` and `Exec=omni-preview`.
+Omni Preview is released under the [MIT License](LICENSE). Third-party packages and bundled fonts keep their own licenses.

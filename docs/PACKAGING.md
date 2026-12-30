@@ -1,0 +1,166 @@
+# Building & Packaging
+
+Maintainer notes for publishing Omni Preview to the app stores. Run all commands from the repository root.
+
+### Windows (Microsoft Store / MSIX Packaging)
+1. Build release binaries:
+   ```bash
+   flutter build windows --release
+   ```
+2. Generate MSIX Package (with automatic declarative file associations for Microsoft Store):
+   ```bash
+   dart run msix:create
+   ```
+   *The generated `.msix` file will be in `build/windows/x64/runner/Release/omni_preview.msix`.*
+
+### Android (Google Play Store)
+1. Build Android App Bundle (.aab):
+   ```bash
+   flutter build appbundle --release
+   ```
+
+### Linux (Flatpak / Flathub)
+
+App ID: `nexina.omni.preview`
+
+> The Flatpak manifest installs a **prebuilt release tarball**
+> (`type: archive`) instead of building from source.
+>
+> `mpv` is built with `-Dgpl=false` (LGPLv2.1+ build) and no
+> `org.freedesktop.Platform.ffmpeg-full` extension is used, keeping the
+> dependency chain LGPL/MIT/ISC — compatible with the app's MIT license and
+> free of GPL contamination.
+
+#### 1. Build and package the release tarball
+```bash
+flutter build linux --release
+cp LICENSE build/linux/x64/release/bundle/
+cd build/linux/x64/release/bundle
+tar czf ../../../../omni-preview-linux-x64-<version>.tar.gz .
+cd -
+sha256sum omni-preview-linux-x64-<version>.tar.gz
+```
+
+#### 1b. Copy Flatpak packaging files
+```bash
+# Copy AppStream metainfo, desktop entry, icon, and license to flatpak/ directory
+cp linux/nexina.omni.preview.metainfo.xml flatpak/
+cp linux/nexina.omni.preview.desktop flatpak/
+cp linux/nexina.omni.preview.png flatpak/
+cp LICENSE flatpak/
+```
+
+#### 2. Publish the tarball publicly
+Upload `omni-preview-linux-x64-<version>.tar.gz` as a GitHub Release asset on
+the public `omni-preview-releases` repo (packaging/distribution
+only), tagged `v<version>`. Copy the asset URL and the `sha256sum` output into
+the `preview` module's `sources:` in `flatpak/nexina.omni.preview.yml`:
+```yaml
+sources:
+  - type: archive
+    url: https://github.com/nexina/omni-preview-releases/releases/download/v<version>/omni-preview-linux-x64-<version>.tar.gz
+    sha256: <sha256 from step 1>
+  - type: file
+    path: preview-wrapper.sh
+  - type: file
+    path: nexina.omni.preview.metainfo.xml
+  - type: file
+    path: nexina.omni.preview.desktop
+  - type: file
+    path: nexina.omni.preview.png
+  - type: file
+    path: LICENSE
+```
+
+#### 3. Test Local Flatpak Build
+```bash
+# Install Freedesktop SDK/Platform runtime
+flatpak install flathub org.freedesktop.Sdk//24.08 org.freedesktop.Platform//24.08
+
+sudo apt install flatpak-builder
+
+# Build the flatpak package locally
+flatpak-builder --user --install --force-clean build-dir flatpak/nexina.omni.preview.yml
+
+# Test running the built flatpak locally
+flatpak-builder --run build-dir flatpak/nexina.omni.preview.yml omni_preview
+
+# Run the Flathub linter (same check Flathub CI runs)
+flatpak install flathub org.flatpak.Builder
+flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest flatpak/nexina.omni.preview.yml
+
+# Known linter exceptions (document in Flathub PR):
+# - appid-url-not-reachable: false positive — linter tries `omni.nexina` from reversed app-id;
+#   actual homepage is https://github.com/nexina/omni-previewer (set in metainfo.xml)
+# - finish-args-portal-talk-name: required for file picker portal access
+
+# Validate the metainfo file
+flatpak install flathub org.freedesktop.appstream-glib
+flatpak run org.freedesktop.appstream-glib validate linux/nexina.omni.preview.metainfo.xml
+```
+
+#### 4. Submit to Flathub
+1. Fork [flathub/flathub](https://github.com/flathub/flathub) on GitHub.
+2. Create a new branch named `nexina.omni.preview`.
+3. Commit only the small packaging files (no app source) to the branch root:
+   `nexina.omni.preview.yml`, `preview-wrapper.sh`,
+   `nexina.omni.preview.metainfo.xml`, `nexina.omni.preview.desktop`,
+   `nexina.omni.preview.png`, `LICENSE`.
+4. Submit a Pull Request against `flathub/flathub`.
+
+**Releasing an update:** repeat steps 1–2 (new tarball, new tag, new
+`url`/`sha256` in the manifest), then push the change as a new commit/PR —
+there is no automated rebuild-from-git step.
+
+---
+
+### Linux (Snap / Snap Store)
+
+App ID: `omni-preview`
+
+#### 1. Build the snap package
+```bash
+# Requires LXD or Multipass for clean build environment
+# First-time setup:
+sudo snap install snapcraft --classic
+sudo snap install lxd
+sudo lxd init --auto
+sudo usermod -aG lxd $USER
+newgrp lxd  # or log out/in
+
+# Build the snap
+snapcraft pack --use-lxd
+```
+
+The generated `.snap` file will be in the project root (e.g., `omni-preview_1.0.1_amd64.snap`).
+
+#### 2. Register the snap name (first time only)
+```bash
+snapcraft register omni-preview
+```
+
+#### 3. Upload to Snap Store
+Upload to the `edge` channel first for testing:
+```bash
+snapcraft upload --release=edge omni-preview_1.0.1_amd64.snap
+```
+
+#### 4. Promote to stable
+After testing the edge build, promote the revision to stable:
+```bash
+snapcraft release omni-preview <revision> stable
+# or via dashboard: https://snapcraft.io/snaps/omni-preview/releases
+```
+
+#### Updating the snap
+```bash
+# Update version in snapcraft.yaml
+# Build new snap
+snapcraft pack --use-lxd
+# Upload new revision to edge
+snapcraft upload --release=edge omni-preview_<new-version>_amd64.snap
+# Promote to stable once tested
+snapcraft release omni-preview <new-revision> stable
+```
+
+**Note:** The snap uses the `flutter` plugin which handles `flutter pub get` and `flutter build linux --release` automatically. The `override-build` step cleans any pre-existing `build/` directory to prevent CMake cache mismatches, then installs the wrapper script, icon, and metainfo. The snap's desktop entry and icon come from `snap/gui/omni-preview.desktop` and `snap/gui/omni-preview.png` (copied to `meta/gui/` by snapcraft); the desktop file uses `Icon=${SNAP}/meta/gui/omni-preview.png` and `Exec=omni-preview`.
